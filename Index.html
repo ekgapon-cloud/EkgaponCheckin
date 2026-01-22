@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANICCA COSMOS - Face Recognition</title>
+    <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background: #0f172a; color: white; text-align: center; margin: 0; }
+        .container { padding: 20px; }
+        #video-container { position: relative; display: inline-block; border: 5px solid #38bdf8; border-radius: 20px; overflow: hidden; background: #000; }
+        video { transform: scaleX(-1); width: 100%; max-width: 640px; height: auto; }
+        canvas { position: absolute; top: 0; left: 0; transform: scaleX(-1); }
+        .info-box { margin-top: 20px; padding: 15px; background: #1e293b; border-radius: 15px; display: inline-block; min-width: 300px; }
+        #status { font-size: 20px; color: #38bdf8; font-weight: bold; }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; width: 30px; height: 30px; animation: spin 2s linear infinite; display: inline-block; vertical-align: middle; margin-right: 10px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>ANICCA COSMOS</h1>
+    <div id="loading-area">
+        <div class="loader"></div> <span id="load-text">กำลังโหลดสมอง AI...</span>
+    </div>
+
+    <div id="video-container" style="display: none;">
+        <video id="video" autoplay muted playsinline></video>
+    </div>
+
+    <div class="info-box">
+        <div id="status">รอระบบพร้อมใช้งาน...</div>
+    </div>
+</div>
+
+<script>
+    const video = document.getElementById('video');
+    const statusText = document.getElementById('status');
+    
+    // --- [1] ตั้งค่าข้อมูลของคุณตรงนี้ ---
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz5Mx2naxeeK8iXhuK8zljRF5_dHiD3tFxMX4ilMAXvPRlNOEQO4xDwHmnSnwYJpArA/exec"; 
+    const GITHUB_USER = "ekgapon-cloud";
+    const REPO_NAME = "EkgaponCheckin";
+    const labels = ['Somchai', 'Lisa', 'John']; // ชื่อไฟล์รูปบน GitHub (ไม่มี .jpg)
+    // ---------------------------------
+
+    let isProcessing = false;
+
+    // เริ่มโหลด Models
+    async function startApp() {
+        const MODEL_URL = 'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights/';
+        
+        await faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL);
+        await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+        await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+        
+        document.getElementById('loading-area').style.display = 'none';
+        document.getElementById('video-container').style.display = 'inline-block';
+        
+        startVideo();
+    }
+
+    function startVideo() {
+        navigator.mediaDevices.getUserMedia({ video: {} })
+            .then(stream => {
+                video.srcObject = stream;
+                statusText.innerHTML = "พร้อมสแกนใบหน้า";
+                recognizeFaces();
+            });
+    }
+
+    async function recognizeFaces() {
+        const labeledFaceDescriptors = await loadImagesFromGitHub();
+        const faceMatcher = new faceapi.FaceMatcher(labeledFaceDescriptors, 0.6);
+
+        const canvas = faceapi.createCanvasFromMedia(video);
+        document.getElementById('video-container').append(canvas);
+        const displaySize = { width: video.videoWidth, height: video.videoHeight };
+        faceapi.matchDimensions(canvas, displaySize);
+
+        setInterval(async () => {
+            if (isProcessing) return;
+
+            const detections = await faceapi.detectAllFaces(video).withFaceLandmarks().withFaceDescriptors();
+            const resizedDetections = faceapi.resizeResults(detections, displaySize);
+            
+            canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+            
+            resizedDetections.forEach(detection => {
+                const result = faceMatcher.findBestMatch(detection.descriptor);
+                
+                // วาดกรอบบนหน้าจอ
+                const box = detection.detection.box;
+                const drawBox = new faceapi.draw.DrawBox(box, { label: result.toString() });
+                drawBox.draw(canvas);
+
+                if (result.label !== 'unknown' && result.distance < 0.5) {
+                    checkIn(result.label);
+                }
+            });
+        }, 500);
+    }
+
+    async function loadImagesFromGitHub() {
+        return Promise.all(
+            labels.map(async label => {
+                const imgUrl = `https://raw.githubusercontent.com/${GITHUB_USER}/${REPO_NAME}/main/${label}.jpg`;
+                const img = await faceapi.fetchImage(imgUrl);
+                const detections = await faceapi.detectSingleFace(img).withFaceLandmarks().withFaceDescriptor();
+                return new faceapi.LabeledFaceDescriptors(label, [detections.descriptor]);
+            })
+        );
+    }
+
+    function checkIn(name) {
+        isProcessing = true;
+        statusText.innerHTML = "✅ ตรวจพบ: " + name;
+        statusText.style.color = "#4ade80";
+
+        fetch(`${WEB_APP_URL}?name=${encodeURIComponent(name)}`)
+            .then(() => {
+                setTimeout(() => {
+                    isProcessing = false;
+                    statusText.innerHTML = "พร้อมสแกนใบหน้า";
+                    statusText.style.color = "#38bdf8";
+                }, 5000); // รอ 5 วินาทีก่อนรับคนถัดไป
+            })
+            .catch(err => {
+                console.error(err);
+                isProcessing = false;
+            });
+    }
+
+    startApp();
+</script>
+</body>
+</html>
