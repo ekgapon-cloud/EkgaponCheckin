@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>ทะลุกำแพง — Hole in the Wall Fitness</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600;700&display=swap');
+
+:root{
+  --bg:#EAF7FF;
+  --bg2:#FFE9D6;
+  --wall:#FFD7B5;
+  --mortar:#FFF7ED;
+  --wallchip1:#FF8FAE;
+  --wallchip2:#63E2C0;
+  --cyan:#2FD9B5;
+  --magenta:#FF6FA0;
+  --magenta-dark:#E0508A;
+  --amber:#FFC94D;
+  --green:#4CD97B;
+  --red:#FF6B6B;
+  --text:#3A2E52;
+  --text-dim:#8C81A6;
+  --panel:#FFFFFF;
+  --panel-line:#F0E4FF;
+  font-size:16px;
+}
+
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  background:
+    radial-gradient(ellipse 60% 40% at 15% -10%, rgba(255,111,160,0.28), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 0%, rgba(255,201,77,0.28), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+  color:var(--text);
+  font-family:'Mitr','Noto Sans Thai','Leelawadee UI','Tahoma',sans-serif;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow-x:hidden;
+}
+
+.app{
+  width:100%;
+  max-width:460px;
+  min-height:100vh;
+  padding:20px 16px 28px;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+
+button{font-family:inherit;}
+button:focus-visible, .btn-primary:focus-visible{
+  outline:3px solid var(--cyan);
+  outline-offset:3px;
+}
+
+.hidden{display:none !important;}
+
+.eyebrow{
+  font-size:0.78rem;
+  letter-spacing:0.22em;
+  color:var(--cyan);
+  font-weight:600;
+  margin:0 0 6px;
+  text-align:center;
+}
+
+/* ---------- START SCREEN ---------- */
+.start-screen{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:24px 8px;
+  gap:4px;
+}
+.title{
+  font-size:2.6rem;
+  font-weight:800;
+  margin:0 0 8px;
+  line-height:1.05;
+  letter-spacing:0.01em;
+}
+.title .accent{color:var(--magenta);}
+.subtitle{
+  color:var(--text-dim);
+  font-size:0.98rem;
+  margin:0 0 26px;
+  max-width:320px;
+}
+.howto{
+  list-style:none;
+  padding:0;
+  margin:0 0 30px;
+  width:100%;
+  max-width:340px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  text-align:left;
+}
+.howto li{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  background:var(--panel);
+  border:1px solid var(--panel-line);
+  border-radius:16px;
+  padding:12px 14px;
+  font-size:0.92rem;
+  line-height:1.4;
+  box-shadow:0 4px 12px rgba(58,46,82,0.06);
+}
+.howto .num{
+  flex:0 0 auto;
+  width:24px;height:24px;
+  border-radius:50%;
+  background:var(--cyan);
+  color:var(--text);
+  font-weight:800;
+  font-size:0.82rem;
+  display:flex;align-items:center;justify-content:center;
+}
+.btn-primary{
+  background:linear-gradient(135deg, var(--magenta), var(--amber));
+  color:#ffffff;
+  border:none;
+  border-radius:999px;
+  padding:16px 40px;
+  font-size:1.15rem;
+  font-weight:700;
+  letter-spacing:0.02em;
+  cursor:pointer;
+  box-shadow:0 5px 0 var(--magenta-dark), 0 12px 20px rgba(255,111,160,0.35);
+  text-shadow:0 1px 3px rgba(58,46,82,0.2);
+  transition:transform 0.12s ease, box-shadow 0.12s ease;
+}
+.btn-primary:active{transform:translateY(4px); box-shadow:0 1px 0 var(--magenta-dark), 0 4px 10px rgba(255,111,160,0.3);}
+.best-score{
+  margin-top:16px;
+  font-size:0.85rem;
+  color:var(--text-dim);
+}
+.start-actions{
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+}
+.btn-secondary{
+  background:#ffffff;
+  color:var(--text-dim);
+  border:2px solid var(--panel-line);
+  border-radius:999px;
+  padding:9px 22px;
+  font-size:0.85rem;
+  font-weight:600;
+  cursor:pointer;
+}
+.btn-secondary:active{transform:scale(0.96);}
+.error-box{
+  margin-top:14px;
+  max-width:320px;
+  background:rgba(255,107,107,0.10);
+  border:1px solid rgba(255,107,107,0.35);
+  border-radius:14px;
+  padding:10px 14px;
+  font-size:0.82rem;
+  color:#C0392B;
+  line-height:1.4;
+}
+.loading-overlay{
+  position:fixed; inset:0;
+  background:rgba(255,247,237,0.97);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:16px;
+  z-index:50;
+  text-align:center;
+  padding:20px;
+}
+.spinner{
+  width:44px; height:44px;
+  border-radius:50%;
+  border:4px solid var(--panel-line);
+  border-top-color:var(--magenta);
+  animation:spin 0.8s linear infinite;
+}
+@keyframes spin{ to{ transform:rotate(360deg); } }
+.loading-text{font-size:0.95rem; color:var(--text-dim); max-width:280px;}
+
+/* ---------- GAME SCREEN ---------- */
+.game-screen{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.hud{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  background:var(--panel);
+  border:1px solid var(--panel-line);
+  border-radius:14px;
+  padding:10px 12px;
+  box-shadow:0 4px 12px rgba(58,46,82,0.06);
+}
+.stat{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  flex:1;
+  min-width:0;
+}
+.stat-label{
+  font-size:0.62rem;
+  letter-spacing:0.14em;
+  color:var(--text-dim);
+  font-weight:600;
+}
+.stat-value{
+  font-size:1.15rem;
+  font-weight:700;
+  margin-top:2px;
+}
+.stat.lives .stat-value{color:var(--red); letter-spacing:2px;}
+
+.arena{
+  position:relative;
+  height:min(46vh, 340px);
+  border-radius:16px;
+  overflow:hidden;
+  background:
+    linear-gradient(165deg, #CFF0FF 0%, #E9F9EF 55%, #FFF1DC 100%);
+  border:1px solid var(--panel-line);
+}
+.arena.shake{animation:shakeAnim 0.4s ease;}
+@keyframes shakeAnim{
+  10%,90%{transform:translateX(-2px)}
+  20%,80%{transform:translateX(4px)}
+  30%,50%,70%{transform:translateX(-9px)}
+  40%,60%{transform:translateX(9px)}
+}
+.arena::after{
+  content:"";
+  position:absolute; inset:0;
+  background:radial-gradient(circle, rgba(255,107,107,0.5), transparent 70%);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.15s ease;
+}
+.arena.flash::after{opacity:1; transition:opacity 0.02s;}
+
+#cam{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  object-fit:cover;
+  background:#E4DDF5;
+  z-index:0;
+}
+#cam.mirrored{transform:scaleX(-1);}
+
+.flip-btn{
+  position:absolute; top:8px; right:8px;
+  width:34px; height:34px;
+  border-radius:50%;
+  border:1px solid rgba(58,46,82,0.15);
+  background:rgba(255,255,255,0.85);
+  color:var(--text);
+  font-size:1rem;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+  z-index:6;
+  box-shadow:0 2px 8px rgba(58,46,82,0.12);
+}
+.flip-btn:active{transform:scale(0.9);}
+
+.vanish-glow{
+  position:absolute; left:50%; top:50%;
+  width:14px; height:14px;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(255,201,77,0.95), transparent 70%);
+  filter:blur(2px);
+  pointer-events:none;
+  z-index:1;
+}
+.tunnel-ring{
+  position:absolute; left:50%; top:50%;
+  border:1px solid rgba(58,46,82,0.09);
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+  z-index:1;
+}
+.tunnel-ring.r1{width:36%; height:36%;}
+.tunnel-ring.r2{width:64%; height:64%; border-color:rgba(255,111,160,0.10);}
+.tunnel-ring.r3{width:96%; height:96%;}
+
+.wall-track{
+  position:absolute;
+  left:50%; top:50%;
+  width:min(74%, 260px);
+  aspect-ratio:2 / 3;
+  transform:translate(-50%,-50%) scale(0.06);
+  opacity:0.3;
+  filter:blur(4px);
+  will-change:transform, opacity, filter;
+  z-index:2;
+}
+.wall-wrap{
+  position:relative;
+  width:100%; height:100%;
+  filter:drop-shadow(0 10px 18px rgba(58,46,82,0.25));
+}
+#wallSvg{width:100%; height:100%; display:block; border-radius:6px; overflow:visible;}
+.particles{position:absolute; inset:0; pointer-events:none;}
+.chip{
+  position:absolute;
+  border-radius:3px;
+  animation:chipFly 0.75s ease-out forwards;
+}
+@keyframes chipFly{
+  to{ transform:translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity:0; }
+}
+
+.pose-panel{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  background:var(--panel);
+  border:1px solid var(--panel-line);
+  border-radius:14px;
+  padding:10px 12px;
+  box-shadow:0 4px 12px rgba(58,46,82,0.06);
+}
+.pose-guide{
+  flex:0 0 auto;
+  width:78px; height:104px;
+  background:rgba(255,111,160,0.08);
+  border:1px solid rgba(255,111,160,0.35);
+  border-radius:12px;
+}
+.guide-svg{width:100%; height:100%;}
+.pose-text{flex:1; min-width:0;}
+.pose-eyebrow{
+  margin:0; font-size:0.68rem; letter-spacing:0.16em;
+  color:var(--amber); font-weight:700;
+}
+.pose-name{
+  margin:2px 0 3px; font-size:1.12rem; font-weight:700; line-height:1.2;
+}
+.pose-desc{
+  margin:0; font-size:0.8rem; color:var(--text-dim); line-height:1.35;
+}
+
+.timer-row{
+  display:flex; align-items:center; gap:10px;
+}
+.timer-bar-track{
+  flex:1; height:12px; border-radius:999px;
+  background:var(--panel-line);
+  overflow:hidden;
+}
+.timer-bar-fill{
+  height:100%; width:100%;
+  background:var(--green);
+  border-radius:999px;
+  transform-origin:right center;
+}
+.timer-bar-fill.mid{background:var(--amber);}
+.timer-bar-fill.low{background:var(--red);}
+.timer-num{
+  font-size:0.9rem; font-weight:700; min-width:34px; text-align:right; color:var(--text-dim);
+}
+
+.match-row{
+  display:flex; flex-direction:column; gap:4px;
+}
+.match-bar-track{
+  height:10px; border-radius:999px; background:var(--panel-line); overflow:hidden;
+}
+.match-bar-fill{
+  height:100%; width:0%; border-radius:999px; background:var(--red);
+  transition:width 0.12s linear, background-color 0.2s ease;
+}
+.match-bar-fill.mid{background:var(--amber);}
+.match-bar-fill.high{background:var(--green);}
+.match-status{
+  margin:0; font-size:0.72rem; color:var(--text-dim); letter-spacing:0.02em;
+}
+
+.btn-pass{
+  width:100%;
+  padding:18px 10px;
+  font-size:1.2rem;
+  animation:pulseBtn 1.4s ease-in-out infinite;
+}
+.btn-pass:disabled{
+  opacity:0.35; box-shadow:none; cursor:default; animation:none;
+}
+.camera-mode .btn-pass{
+  display:none;
+}
+@keyframes pulseBtn{
+  0%,100%{box-shadow:0 5px 0 var(--magenta-dark), 0 10px 18px rgba(255,111,160,0.35);}
+  50%{box-shadow:0 5px 0 var(--magenta-dark), 0 12px 26px rgba(255,201,77,0.45);}
+}
+
+.toast{
+  position:absolute;
+  left:50%; top:14px;
+  transform:translate(-50%,-14px);
+  background:rgba(255,255,255,0.96);
+  border:1px solid var(--panel-line);
+  padding:8px 18px;
+  border-radius:999px;
+  font-weight:700;
+  font-size:0.95rem;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.2s ease, transform 0.2s ease;
+  z-index:5;
+  white-space:nowrap;
+  box-shadow:0 6px 16px rgba(58,46,82,0.14);
+}
+.toast.show{opacity:1; transform:translate(-50%,0);}
+.toast.good{color:#2FA968; border-color:rgba(76,217,123,0.4);}
+.toast.bad{color:#E0504F; border-color:rgba(255,107,107,0.4);}
+
+.level-banner{
+  position:absolute;
+  left:50%; top:40%;
+  transform:translate(-50%,-50%) scale(0.6);
+  font-size:1.6rem; font-weight:800;
+  color:var(--magenta);
+  text-shadow:0 0 18px rgba(255,201,77,0.7), 0 2px 4px rgba(58,46,82,0.15);
+  opacity:0;
+  pointer-events:none;
+  z-index:6;
+  transition:opacity 0.25s ease, transform 0.25s ease;
+}
+.level-banner.show{opacity:1; transform:translate(-50%,-50%) scale(1);}
+
+/* ---------- GAME OVER ---------- */
+.over-screen{
+  flex:1;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  text-align:center;
+  gap:6px;
+}
+.over-stats{
+  display:flex; gap:10px; margin:22px 0 30px; flex-wrap:wrap; justify-content:center;
+}
+.over-stats > div{
+  background:var(--panel);
+  border:1px solid var(--panel-line);
+  border-radius:16px;
+  padding:14px 18px;
+  min-width:100px;
+  box-shadow:0 4px 12px rgba(58,46,82,0.07);
+}
+.over-label{display:block; font-size:0.72rem; color:var(--text-dim); letter-spacing:0.1em;}
+.over-value{display:block; font-size:1.5rem; font-weight:800; margin-top:4px; color:var(--magenta);}
+
+@media (prefers-reduced-motion: reduce){
+  .btn-pass{animation:none;}
+  .chip{animation:none; opacity:0;}
+  .arena.shake{animation:none;}
+  .level-banner{transition:opacity 0.15s ease;}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <div class="loading-overlay hidden" id="loadingOverlay">
+    <div class="spinner"></div>
+    <p class="loading-text" id="loadingText">กำลังเตรียมกล้อง...</p>
+  </div>
+
+  <!-- START SCREEN -->
+  <section id="startScreen" class="screen start-screen">
+    <p class="eyebrow">HOLE IN THE WALL · FITNESS ARCADE</p>
+    <h1 class="title">ทะลุ<span class="accent">กำแพง</span></h1>
+    <p class="subtitle">เกมทำท่ากายบริหารให้ทันก่อนกำแพงจะพุ่งเข้าใส่คุณ</p>
+    <ol class="howto">
+      <li><span class="num">1</span>อนุญาตกล้อง แล้วยืนให้เห็นทั้งตัว (แขน-ขา) ในเฟรม ห่างจากกล้องสัก 1.5–2 เมตร</li>
+      <li><span class="num">2</span>ทำท่าให้ตรงกับรูบนกำแพงให้แม่นเกิน 75% แล้ว “ค้างไว้ 2 วินาที” ระบบให้ผ่านอัตโนมัติ ไม่ต้องกดปุ่มเลย</li>
+      <li><span class="num">3</span>พลาดครบ 3 ครั้งเกมจบ (ไม่มีกล้องก็เลือกเล่นแบบกดปุ่มเองได้จากปุ่มด้านล่าง)</li>
+    </ol>
+    <div class="start-actions">
+      <button id="startBtn" class="btn-primary">📷 เริ่มเกม (ใช้กล้อง)</button>
+      <button id="startManualBtn" class="btn-secondary">เล่นแบบกดปุ่มเอง (ไม่ใช้กล้อง)</button>
+    </div>
+    <p class="best-score" id="bestScoreLine"></p>
+    <p class="error-box hidden" id="errorBox"></p>
+  </section>
+
+  <!-- GAME SCREEN -->
+  <section id="gameScreen" class="screen game-screen hidden">
+    <header class="hud">
+      <div class="stat"><span class="stat-label">SCORE</span><span class="stat-value" id="scoreVal">0</span></div>
+      <div class="stat"><span class="stat-label">LEVEL</span><span class="stat-value" id="levelVal">1</span></div>
+      <div class="stat lives"><span class="stat-label">LIVES</span><span class="stat-value" id="livesVal">❤❤❤</span></div>
+      <div class="stat"><span class="stat-label">STREAK</span><span class="stat-value" id="streakVal">×0</span></div>
+    </header>
+
+    <div class="arena" id="arena">
+      <video id="cam" class="hidden" playsinline muted autoplay></video>
+      <button class="flip-btn hidden" id="flipBtn" type="button" aria-label="สลับกล้อง">🔄</button>
+      <div class="tunnel-ring r3"></div>
+      <div class="tunnel-ring r2"></div>
+      <div class="tunnel-ring r1"></div>
+      <div class="vanish-glow"></div>
+
+      <div class="wall-track" id="wallTrack">
+        <div class="wall-wrap" id="wallWrap">
+          <svg id="wallSvg" viewBox="0 0 200 300" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <mask id="holeMask" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="300">
+                <rect x="0" y="0" width="200" height="300" fill="#ffffff"/>
+                <g fill="#000000" stroke="#000000" stroke-linecap="round">
+                  <line id="m-torso" stroke-width="32"/>
+                  <line id="m-armL" stroke-width="22"/>
+                  <line id="m-armR" stroke-width="22"/>
+                  <line id="m-legL" stroke-width="26"/>
+                  <line id="m-legR" stroke-width="26"/>
+                  <circle id="m-head" r="30"/>
+                  <circle id="m-handL" r="14"/>
+                  <circle id="m-handR" r="14"/>
+                  <circle id="m-footL" r="16"/>
+                  <circle id="m-footR" r="16"/>
+                </g>
+              </mask>
+              <pattern id="brickPattern" width="40" height="24" patternUnits="userSpaceOnUse">
+                <rect width="40" height="24" fill="#FFF3E4"/>
+                <rect width="17" height="10" x="1" y="1" rx="3" fill="#FFC3A0"/>
+                <rect width="17" height="10" x="21" y="1" rx="3" fill="#9FEFD0"/>
+                <rect width="17" height="10" x="11" y="13" rx="3" fill="#FFB3C6"/>
+                <rect width="8" height="10" x="-1" y="13" rx="3" fill="#FFE29A"/>
+                <rect width="8" height="10" x="33" y="13" rx="3" fill="#FFE29A"/>
+              </pattern>
+            </defs>
+            <rect x="0" y="0" width="200" height="300" fill="url(#brickPattern)" mask="url(#holeMask)"/>
+          </svg>
+          <div class="particles" id="particles"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pose-panel">
+      <div class="pose-guide">
+        <svg viewBox="0 0 200 300" class="guide-svg">
+          <g fill="none" stroke="#FF6FA0" stroke-linecap="round">
+            <line id="g-torso" stroke-width="34" stroke="#5FE0BE"/>
+            <line id="g-armL" stroke-width="24"/>
+            <line id="g-armR" stroke-width="24"/>
+            <line id="g-legL" stroke-width="27"/>
+            <line id="g-legR" stroke-width="27"/>
+            <circle id="g-handL" r="14" fill="#FF6FA0" stroke="none"/>
+            <circle id="g-handR" r="14" fill="#FF6FA0" stroke="none"/>
+            <circle id="g-footL" r="16" fill="#FF6FA0" stroke="none"/>
+            <circle id="g-footR" r="16" fill="#FF6FA0" stroke="none"/>
+            <circle id="g-head" r="30" fill="#FFCBA4" stroke="none"/>
+            <circle cx="90" cy="48" r="3.4" fill="#3A2E52"/>
+            <circle cx="110" cy="48" r="3.4" fill="#3A2E52"/>
+            <circle cx="76" cy="56" r="5" fill="#FF9EBB" opacity="0.7"/>
+            <circle cx="124" cy="56" r="5" fill="#FF9EBB" opacity="0.7"/>
+            <path d="M88,60 Q100,68 112,60" stroke="#3A2E52" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+      <div class="pose-text">
+        <p class="pose-eyebrow" id="roundState">เตรียมพร้อม</p>
+        <h2 class="pose-name" id="poseName">—</h2>
+        <p class="pose-desc" id="poseDesc">—</p>
+      </div>
+    </div>
+
+    <div class="match-row hidden" id="matchRow">
+      <div class="match-bar-track"><div class="match-bar-fill" id="matchFill"></div></div>
+      <p class="match-status" id="matchStatus">กำลังค้นหาคุณในกล้อง...</p>
+    </div>
+
+    <div class="timer-row">
+      <div class="timer-bar-track"><div class="timer-bar-fill" id="timerFill"></div></div>
+      <span class="timer-num" id="timerNum">0.0</span>
+    </div>
+
+    <button id="passBtn" class="btn-primary btn-pass" disabled>💥 ทะลุกำแพง!</button>
+
+    <div class="toast" id="toast"></div>
+    <div class="level-banner" id="levelBanner"></div>
+  </section>
+
+  <!-- GAME OVER SCREEN -->
+  <section id="overScreen" class="screen over-screen hidden">
+    <p class="eyebrow">GAME OVER</p>
+    <h1 class="title">กำแพง<span class="accent">เอาชนะ</span>คุณ</h1>
+    <div class="over-stats">
+      <div><span class="over-label">คะแนน</span><span class="over-value" id="finalScore">0</span></div>
+      <div><span class="over-label">ผ่านไปแล้ว</span><span class="over-value" id="finalRounds">0</span></div>
+      <div><span class="over-label">สถิติสูงสุด</span><span class="over-value" id="finalBest">0</span></div>
+    </div>
+    <button id="restartBtn" class="btn-primary">เล่นอีกครั้ง</button>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- POSE LIBRARY ----------
+  // angle convention: 0=right, 90=down, 180=left, 270=up (SVG y-down)
+  var POSES = [
+    { name:"ท่ากระโดดดาว (Star Jump)", desc:"กระโดดกางแขนและกางขาออกให้สุด ทำร่างกายเป็นรูปดาว", armL:210, armR:330, legL:115, legR:65 },
+    { name:"ท่า T ยืนกางแขน", desc:"ยืนตัวตรง กางแขนสองข้างระดับไหล่ให้เป็นเส้นตรงแนวนอน", armL:180, armR:0, legL:100, legR:80 },
+    { name:"ท่า Y ชูแขนขึ้นฟ้า", desc:"ยืนตัวตรง ชูแขนทั้งสองข้างขึ้นเหนือศีรษะเฉียงออกเป็นรูปตัว Y", armL:250, armR:290, legL:95, legR:85 },
+    { name:"ท่าแขนไขว้สวนทาง", desc:"ยกแขนข้างหนึ่งชี้ขึ้นฟ้าตรงๆ อีกข้างชี้ลงพื้นตรงๆ สลับแนวทแยง", armL:270, armR:90, legL:100, legR:80 },
+    { name:"ท่าเครื่องบินขาเดียว", desc:"กางแขนสองข้างออกคล้ายปีกเครื่องบิน พร้อมยกขาข้างหนึ่งไปด้านหลัง", armL:175, armR:355, legL:95, legR:325 },
+    { name:"ท่าย่อเข่าชูแขน (Squat Reach)", desc:"ย่อเข่าลง กางขากว้าง พร้อมชูแขนทั้งสองข้างขึ้นเหนือศีรษะ", armL:255, armR:285, legL:130, legR:50 },
+    { name:"ท่าทรงตัวขาเดียวชูแขน", desc:"ชูแขนข้างหนึ่งขึ้นเหนือศีรษะ กางขาข้างหนึ่งออกด้านข้าง ยืนทรงตัวด้วยขาอีกข้าง", armL:270, armR:100, legL:90, legR:40 },
+    { name:"ท่ากางสุดขีด Big X", desc:"กางแขนและกางขาออกให้กว้างที่สุดเท่าที่จะทำได้ เป็นรูปตัว X ยักษ์", armL:195, armR:345, legL:125, legR:55 },
+    { name:"ท่ายืดข้างลำตัว", desc:"ชูแขนข้างหนึ่งขึ้นเหนือศีรษะเอียงลำตัว อีกข้างแนบลำตัว ยืดกล้ามเนื้อด้านข้าง", armL:235, armR:85, legL:95, legR:85 },
+    { name:"ท่าซูเปอร์ฮีโร่บิน", desc:"เหยียดแขนทั้งสองข้างไปข้างหน้าเหนือศีรษะชิดกัน ขาเหยียดตรงชิดกัน เหมือนกำลังบิน", armL:260, armR:280, legL:88, legR:92 }
+  ];
+
+  var PRAISE = ["เจ๋งมาก!","ทะลุแล้ว!","สุดยอด!","ไวมาก!","เป๊ะ!","ฟอร์มดี!"];
+  var FAILS = ["ช้าไปนิด!","พลาด!","ไม่ทันเวลา!","เกือบแล้ว!"];
+
+  // ---------- STATE ----------
+  var els = {};
+  ["startScreen","gameScreen","overScreen","startBtn","startManualBtn","restartBtn","passBtn",
+   "scoreVal","levelVal","livesVal","streakVal","roundState","poseName","poseDesc",
+   "timerFill","timerNum","toast","levelBanner","wallTrack","particles","arena",
+   "finalScore","finalRounds","finalBest","bestScoreLine",
+   "cam","flipBtn","loadingOverlay","loadingText","errorBox","matchRow","matchFill","matchStatus"
+  ].forEach(function(id){ els[id] = document.getElementById(id); });
+
+  var game = {
+    score:0, lives:3, streak:0, successCount:0, level:1,
+    lastPoseIdx:-1, roundActive:false, roundTime:6.0,
+    failTimeoutId:null, tickIntervalId:null, roundStart:0, bestScore:0,
+    cameraMode:false, facingMode:"user", mediaStream:null, detector:null,
+    detectIntervalId:null, holdStart:null
+  };
+
+  var MIN_ROUND_TIME = 4.2;
+  var BASE_ROUND_TIME = 7.0;
+  var TIME_STEP = 0.2;
+  var PREP_MS = 1100;
+  var GAP_MS = 950;
+  var CONF_THRESH = 0.3;
+  var MATCH_TOL = 42;
+  var PASS_PCT_THRESHOLD = 75;
+  var HOLD_MS = 2000;
+  var DETECT_INTERVAL_MS = 130;
+
+  // ---------- AUDIO (tiny synth beeps, no assets) ----------
+  function getCtx(){
+    try{
+      if(!window._actx){ window._actx = new (window.AudioContext || window.webkitAudioContext)(); }
+      if(window._actx.state === "suspended"){ window._actx.resume(); }
+      return window._actx;
+    }catch(e){ return null; }
+  }
+  function beep(freq, dur, type, delay){
+    try{
+      var ctx = getCtx();
+      if(!ctx) return;
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = type || "sine";
+      o.frequency.value = freq;
+      o.connect(g); g.connect(ctx.destination);
+      var t0 = ctx.currentTime + (delay||0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.16, t0+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+      o.start(t0); o.stop(t0+dur+0.02);
+    }catch(e){ /* audio not available, ignore */ }
+  }
+  function successSound(){ beep(660,0.09,"triangle",0); beep(920,0.14,"triangle",0.09); }
+  function failSound(){ beep(200,0.28,"sawtooth",0); }
+  function levelSound(){ beep(500,0.08,"square",0); beep(700,0.08,"square",0.09); beep(1000,0.16,"square",0.18); }
+
+  // ---------- STORAGE (best score persistence, best-effort) ----------
+  function loadBest(){
+    try{
+      if(!window.storage){ renderBestLine(); return; }
+      window.storage.get("holewall-best").then(function(r){
+        game.bestScore = (r && r.value) ? (parseInt(r.value,10)||0) : 0;
+        renderBestLine();
+      }).catch(function(){ renderBestLine(); });
+    }catch(e){ renderBestLine(); }
+  }
+  function saveBest(){
+    try{
+      if(!window.storage) return;
+      window.storage.set("holewall-best", String(game.bestScore)).catch(function(){});
+    }catch(e){ /* ignore */ }
+  }
+  function renderBestLine(){
+    els.bestScoreLine.textContent = game.bestScore > 0 ? ("สถิติสูงสุด: " + game.bestScore + " คะแนน") : "";
+  }
+
+  // ---------- GEOMETRY ----------
+  function setLine(id,x1,y1,x2,y2){
+    var el = document.getElementById(id);
+    el.setAttribute("x1",x1); el.setAttribute("y1",y1);
+    el.setAttribute("x2",x2); el.setAttribute("y2",y2);
+  }
+  function setCircle(id,cx,cy){
+    var el = document.getElementById(id);
+    el.setAttribute("cx",cx); el.setAttribute("cy",cy);
+  }
+  function applyPoseToFigure(pose, prefix){
+    var rad = function(d){ return d*Math.PI/180; };
+    var sx=100, sy=90, hx=100, hy=156, armLen=74, legLen=98;
+    setLine(prefix+"-torso", 100,84, 100,156);
+    var armLx = sx+armLen*Math.cos(rad(pose.armL)), armLy = sy+armLen*Math.sin(rad(pose.armL));
+    var armRx = sx+armLen*Math.cos(rad(pose.armR)), armRy = sy+armLen*Math.sin(rad(pose.armR));
+    var legLx = hx+legLen*Math.cos(rad(pose.legL)), legLy = hy+legLen*Math.sin(rad(pose.legL));
+    var legRx = hx+legLen*Math.cos(rad(pose.legR)), legRy = hy+legLen*Math.sin(rad(pose.legR));
+    setLine(prefix+"-armL", sx,sy, armLx,armLy);
+    setLine(prefix+"-armR", sx,sy, armRx,armRy);
+    setLine(prefix+"-legL", hx,hy, legLx,legLy);
+    setLine(prefix+"-legR", hx,hy, legRx,legRy);
+    setCircle(prefix+"-head", 100, 52);
+    setCircle(prefix+"-handL", armLx, armLy);
+    setCircle(prefix+"-handR", armRx, armRy);
+    setCircle(prefix+"-footL", legLx, legLy);
+    setCircle(prefix+"-footR", legRx, legRy);
+  }
+
+  // ---------- POSE MATCHING (camera mode) ----------
+  function angleDiff(a,b){
+    var d = Math.abs(a-b) % 360;
+    if(d > 180) d = 360 - d;
+    return d;
+  }
+  function limbAngle(p1,p2){
+    if(!p1 || !p2) return null;
+    if((p1.score||0) < CONF_THRESH || (p2.score||0) < CONF_THRESH) return null;
+    var dx = p2.x - p1.x, dy = p2.y - p1.y;
+    var a = Math.atan2(dy,dx) * 180/Math.PI;
+    if(a < 0) a += 360;
+    return a;
+  }
+  function evaluatePose(keypoints, target){
+    var kp = {};
+    for(var i=0;i<keypoints.length;i++){ kp[keypoints[i].name] = keypoints[i]; }
+    var armL = limbAngle(kp.left_shoulder, kp.left_wrist);
+    var armR = limbAngle(kp.right_shoulder, kp.right_wrist);
+    var legL = limbAngle(kp.left_hip, kp.left_ankle);
+    var legR = limbAngle(kp.right_hip, kp.right_ankle);
+
+    function avgErr(a1,a2,l1,l2){
+      var sum=0, n=0;
+      if(a1!=null){ sum+=angleDiff(a1,target.armL); n++; }
+      if(a2!=null){ sum+=angleDiff(a2,target.armR); n++; }
+      if(l1!=null){ sum+=angleDiff(l1,target.legL); n++; }
+      if(l2!=null){ sum+=angleDiff(l2,target.legR); n++; }
+      return n>0 ? sum/n : 999;
+    }
+    var swap = avgErr(armR,armL,legR,legL) < avgErr(armL,armR,legL,legR);
+    var a1 = swap?armR:armL, a2 = swap?armL:armR, l1 = swap?legR:legL, l2 = swap?legL:legR;
+
+    var diffs = [];
+    if(a1!=null) diffs.push(angleDiff(a1,target.armL));
+    if(a2!=null) diffs.push(angleDiff(a2,target.armR));
+    if(l1!=null) diffs.push(angleDiff(l1,target.legL));
+    if(l2!=null) diffs.push(angleDiff(l2,target.legR));
+
+    if(diffs.length === 0) return { visible:false, pct:0, matched:false };
+
+    var matchedCount = 0;
+    for(var i2=0;i2<diffs.length;i2++){ if(diffs[i2] <= MATCH_TOL) matchedCount++; }
+    var total = diffs.length;
+    var isMatch;
+    if(total <= 1) isMatch = false;
+    else if(total === 2) isMatch = matchedCount === 2;
+    else isMatch = matchedCount >= total-1;
+
+    var sumD = 0;
+    for(var i3=0;i3<diffs.length;i3++){ sumD += Math.min(diffs[i3],180); }
+    var pct = Math.max(0, Math.min(100, 100 - (sumD/diffs.length)/1.8));
+
+    return { visible:true, pct:pct, matched:isMatch };
+  }
+  function updateMatchUI(pct, statusText){
+    els.matchFill.style.width = pct + "%";
+    els.matchFill.classList.remove("mid","high");
+    if(pct >= 75) els.matchFill.classList.add("high");
+    else if(pct >= 45) els.matchFill.classList.add("mid");
+    if(statusText != null) els.matchStatus.textContent = statusText;
+  }
+
+  var detectBusy = false;
+  function runDetectionTick(){
+    if(detectBusy) return;
+    if(!game.cameraMode || !game.detector) return;
+    if(els.gameScreen.classList.contains("hidden")) return;
+    if(document.hidden) return;
+    detectBusy = true;
+    game.detector.estimatePoses(els.cam).then(function(poses){
+      if(!poses || poses.length === 0){
+        game.holdStart = null;
+        updateMatchUI(0, "ไม่พบคุณในกล้อง ขยับเข้ามาในเฟรม");
+        return;
+      }
+      var target = POSES[game.lastPoseIdx >= 0 ? game.lastPoseIdx : 0];
+      var result = evaluatePose(poses[0].keypoints, target);
+      if(!result.visible){
+        game.holdStart = null;
+        updateMatchUI(0, "มองไม่เห็นแขน-ขา ขยับให้เห็นชัดขึ้น");
+      } else if(result.pct >= PASS_PCT_THRESHOLD){
+        var now = Date.now();
+        if(game.holdStart == null) game.holdStart = now;
+        var held = now - game.holdStart;
+        var remain = Math.max(0, (HOLD_MS - held) / 1000);
+        updateMatchUI(result.pct, remain > 0 ? ("ตรงเป๊ะ! ค้างไว้อีก " + remain.toFixed(1) + " วิ") : "ทะลุ! 💥");
+        if(held >= HOLD_MS){ onPass(); }
+      } else {
+        game.holdStart = null;
+        updateMatchUI(result.pct, result.pct >= 50 ? "เกือบตรงแล้ว ปรับอีกนิด (ต้องเกิน 75%)" : "ทำท่าให้ตรงกับรูปด้านบน");
+      }
+    }).catch(function(){ /* ignore a dropped frame */ }).finally(function(){ detectBusy = false; });
+  }
+  function startDetectionLoop(){
+    if(game.detectIntervalId) return;
+    game.detectIntervalId = window.setInterval(runDetectionTick, DETECT_INTERVAL_MS);
+  }
+
+  // ---------- CAMERA + MODEL SETUP ----------
+  function cameraErrorMessage(err){
+    if(!window.isSecureContext){
+      return "ต้องเปิดผ่านลิงก์เว็บแบบ https ก่อนถึงจะใช้กล้องได้ (เปิดไฟล์ตรงๆ จากเครื่องใช้กล้องไม่ได้) ลองอัปโหลดขึ้น Netlify/GitHub Pages หรือกด Publish แล้วเปิดผ่านลิงก์นั้นแทน";
+    }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      return "เบราว์เซอร์นี้ไม่รองรับการใช้กล้อง ลองเปิดด้วย Chrome หรือ Safari เวอร์ชันล่าสุด";
+    }
+    var name = err && err.name;
+    if(name === "NotAllowedError" || name === "PermissionDeniedError"){
+      return "คุณไม่ได้อนุญาตให้ใช้กล้อง ลองกดอนุญาตอีกครั้ง หรือแก้ไขในการตั้งค่าเบราว์เซอร์";
+    }
+    if(name === "NotFoundError" || name === "DevicesNotFoundError"){
+      return "หากล้องในอุปกรณ์นี้ไม่พบ";
+    }
+    if(name === "NotReadableError" || name === "TrackStartError"){
+      return "กล้องกำลังถูกใช้งานโดยแอปอื่นอยู่ ลองปิดแอปอื่นแล้วลองใหม่";
+    }
+    return "เปิดกล้องหรือโหลดระบบตรวจจับท่าทางไม่สำเร็จ ลองใหม่อีกครั้ง หรือเล่นแบบกดปุ่มเองไปก่อน";
+  }
+  function startCameraStream(facingMode){
+    if(game.mediaStream){
+      game.mediaStream.getTracks().forEach(function(t){ t.stop(); });
+      game.mediaStream = null;
+    }
+    var constraints = { video:{ facingMode:{ ideal:facingMode }, width:{ideal:640}, height:{ideal:480} }, audio:false };
+    return navigator.mediaDevices.getUserMedia(constraints).then(function(stream){
+      game.mediaStream = stream;
+      els.cam.srcObject = stream;
+      return new Promise(function(resolve){
+        var done = false;
+        function finish(){ if(done) return; done = true; resolve(); }
+        els.cam.onloadedmetadata = function(){ els.cam.play().then(finish).catch(finish); };
+        window.setTimeout(finish, 3000);
+      });
+    }).then(function(){
+      els.cam.classList.remove("hidden");
+      els.cam.classList.toggle("mirrored", facingMode === "user");
+      els.flipBtn.classList.remove("hidden");
+      game.facingMode = facingMode;
+    });
+  }
+  function loadPoseModel(){
+    if(game.detector) return Promise.resolve(game.detector);
+    return tf.setBackend("webgl").then(function(){ return tf.ready(); }).then(function(){
+      var detectorConfig = { modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING };
+      return poseDetection.createDetector(poseDetection.SupportedModels.MoveNet, detectorConfig);
+    }).then(function(detector){
+      game.detector = detector;
+      return detector;
+    });
+  }
+  function initCameraFlow(){
+    els.errorBox.classList.add("hidden");
+    els.loadingOverlay.classList.remove("hidden");
+    els.loadingText.textContent = "กำลังขอสิทธิ์กล้อง...";
+    if(!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      els.loadingOverlay.classList.add("hidden");
+      els.errorBox.textContent = cameraErrorMessage(null);
+      els.errorBox.classList.remove("hidden");
+      return;
+    }
+    startCameraStream("user").then(function(){
+      els.loadingText.textContent = "กำลังโหลด AI ตรวจจับท่าทาง (ครั้งแรกอาจใช้เวลาสักครู่)...";
+      return loadPoseModel();
+    }).then(function(){
+      els.loadingOverlay.classList.add("hidden");
+      startDetectionLoop();
+      startGame(true);
+    }).catch(function(err){
+      els.loadingOverlay.classList.add("hidden");
+      els.errorBox.textContent = cameraErrorMessage(err);
+      els.errorBox.classList.remove("hidden");
+    });
+  }
+  function flipCamera(){
+    var next = game.facingMode === "user" ? "environment" : "user";
+    startCameraStream(next).catch(function(){ showToast("สลับกล้องไม่สำเร็จ","bad"); });
+  }
+
+  // ---------- UI HELPERS ----------
+  function updateHud(){
+    els.scoreVal.textContent = game.score;
+    els.levelVal.textContent = game.level;
+    els.livesVal.textContent = "❤".repeat(Math.max(0,game.lives)) + "🖤".repeat(Math.max(0,3-game.lives));
+    els.streakVal.textContent = "×" + game.streak;
+  }
+  function showToast(text, kind){
+    els.toast.textContent = text;
+    els.toast.className = "toast show " + kind;
+    window.clearTimeout(showToast._t);
+    showToast._t = window.setTimeout(function(){ els.toast.className = "toast " + kind; }, 900);
+  }
+  function showLevelBanner(){
+    els.levelBanner.textContent = "LEVEL " + game.level + " 🔥";
+    els.levelBanner.classList.add("show");
+    window.setTimeout(function(){ els.levelBanner.classList.remove("show"); }, 1000);
+  }
+  function pickPoseIndex(){
+    if(POSES.length === 1) return 0;
+    var idx;
+    do { idx = Math.floor(Math.random()*POSES.length); } while(idx === game.lastPoseIdx);
+    game.lastPoseIdx = idx;
+    return idx;
+  }
+  function spawnParticles(){
+    var container = els.particles;
+    container.innerHTML = "";
+    var n = 18;
+    var palette = ["var(--wallchip1)","var(--wallchip2)","var(--amber)","var(--magenta)"];
+    for(var i=0;i<n;i++){
+      var p = document.createElement("div");
+      p.className = "chip";
+      var size = 6 + Math.random()*10;
+      p.style.width = size+"px";
+      p.style.height = size+"px";
+      p.style.left = (18 + Math.random()*64) + "%";
+      p.style.top = (12 + Math.random()*60) + "%";
+      var dx = (Math.random()-0.5)*230;
+      var dy = 90 + Math.random()*170;
+      var rot = (Math.random()-0.5)*720;
+      p.style.setProperty("--dx", dx+"px");
+      p.style.setProperty("--dy", dy+"px");
+      p.style.setProperty("--rot", rot+"deg");
+      p.style.background = palette[Math.floor(Math.random()*palette.length)];
+      if(Math.random() > 0.5) p.style.borderRadius = "50%";
+      p.style.animationDelay = (Math.random()*0.08)+"s";
+      container.appendChild(p);
+    }
+    window.setTimeout(function(){ container.innerHTML = ""; }, 900);
+  }
+
+  // ---------- WALL MOVEMENT ----------
+  var WALL_FAR_SCALE = 0.06;
+
+  function resetWallInstant(){
+    els.wallTrack.style.transition = "none";
+    els.wallTrack.style.transform = "translate(-50%,-50%) scale(" + WALL_FAR_SCALE + ")";
+    els.wallTrack.style.opacity = "0.3";
+    els.wallTrack.style.filter = "blur(4px)";
+    // force reflow so next transition change applies cleanly
+    void els.wallTrack.offsetWidth;
+  }
+  function zoomWallIn(durationSec){
+    els.wallTrack.style.transition =
+      "transform " + durationSec + "s cubic-bezier(0.6,0,0.9,0.2), " +
+      "opacity " + durationSec + "s ease-in, " +
+      "filter " + durationSec + "s ease-in";
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        els.wallTrack.style.transform = "translate(-50%,-50%) scale(1)";
+        els.wallTrack.style.opacity = "1";
+        els.wallTrack.style.filter = "blur(0px)";
+      });
+    });
+  }
+  function freezeWallAtCurrentPosition(){
+    try{
+      var style = getComputedStyle(els.wallTrack);
+      var t = style.transform;
+      var o = style.opacity;
+      var f = style.filter;
+      els.wallTrack.style.transition = "none";
+      if(t && t !== "none"){
+        els.wallTrack.style.transform = t;
+      }
+      els.wallTrack.style.opacity = o;
+      els.wallTrack.style.filter = f;
+      void els.wallTrack.offsetWidth;
+    }catch(e){ /* ignore */ }
+  }
+  function breakWall(){
+    spawnParticles();
+    els.wallTrack.style.transition = "transform 0.35s ease, opacity 0.35s ease 0.15s";
+    els.wallTrack.style.transform += " scale(1.06)";
+    els.wallTrack.style.opacity = "0";
+  }
+  function crashWall(){
+    els.arena.classList.add("shake");
+    els.arena.classList.add("flash");
+    window.setTimeout(function(){ els.arena.classList.remove("shake"); }, 400);
+    window.setTimeout(function(){ els.arena.classList.remove("flash"); }, 180);
+  }
+
+  // ---------- TIMER BAR ----------
+  function resetTimerBar(){
+    els.timerFill.style.transition = "none";
+    els.timerFill.style.width = "100%";
+    els.timerFill.className = "timer-bar-fill";
+    void els.timerFill.offsetWidth;
+  }
+  function startTimerBar(durationSec){
+    els.timerFill.style.transition = "width " + durationSec + "s linear";
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        els.timerFill.style.width = "0%";
+      });
+    });
+  }
+
+  // ---------- ROUND FLOW ----------
+  function nextRound(){
+    game.roundActive = false;
+    game.holdStart = null;
+    els.passBtn.disabled = true;
+    resetWallInstant();
+    resetTimerBar();
+    if(game.cameraMode){ updateMatchUI(0, "กำลังค้นหาคุณในกล้อง..."); }
+    els.timerNum.textContent = game.roundTime.toFixed(1);
+    els.roundState.textContent = "เตรียมพร้อม";
+
+    var idx = pickPoseIndex();
+    var pose = POSES[idx];
+    els.poseName.textContent = pose.name;
+    els.poseDesc.textContent = pose.desc;
+    applyPoseToFigure(pose, "m");
+    applyPoseToFigure(pose, "g");
+
+    window.setTimeout(function(){ beginRound(); }, PREP_MS);
+  }
+
+  function beginRound(){
+    game.roundActive = true;
+    els.roundState.textContent = "ทำท่าเดี๋ยวนี้!";
+    els.passBtn.disabled = false;
+    game.roundStart = Date.now();
+
+    zoomWallIn(game.roundTime);
+    startTimerBar(game.roundTime);
+
+    game.tickIntervalId = window.setInterval(function(){
+      var elapsed = (Date.now() - game.roundStart) / 1000;
+      var remaining = Math.max(0, game.roundTime - elapsed);
+      els.timerNum.textContent = remaining.toFixed(1);
+      var frac = remaining / game.roundTime;
+      els.timerFill.classList.remove("mid","low");
+      if(frac <= 0.22) els.timerFill.classList.add("low");
+      else if(frac <= 0.5) els.timerFill.classList.add("mid");
+    }, 100);
+
+    game.failTimeoutId = window.setTimeout(function(){
+      onFail();
+    }, game.roundTime*1000 + 30);
+  }
+
+  function clearRoundTimers(){
+    if(game.failTimeoutId){ window.clearTimeout(game.failTimeoutId); game.failTimeoutId = null; }
+    if(game.tickIntervalId){ window.clearInterval(game.tickIntervalId); game.tickIntervalId = null; }
+  }
+
+  function onPass(){
+    if(!game.roundActive) return;
+    game.roundActive = false;
+    clearRoundTimers();
+    els.passBtn.disabled = true;
+
+    var elapsed = (Date.now() - game.roundStart) / 1000;
+    var remaining = Math.max(0, game.roundTime - elapsed);
+    var timeBonus = Math.round(remaining * 12);
+    var streakBonus = game.streak * 5;
+    var gained = 100 + timeBonus + streakBonus;
+
+    game.score += gained;
+    game.streak += 1;
+    game.successCount += 1;
+
+    freezeWallAtCurrentPosition();
+    breakWall();
+    successSound();
+    showToast("+" + gained + " " + PRAISE[Math.floor(Math.random()*PRAISE.length)], "good");
+    els.roundState.textContent = "ทะลุแล้ว!";
+
+    var newLevel = Math.floor(game.successCount/3) + 1;
+    var leveledUp = newLevel > game.level;
+    game.level = newLevel;
+    game.roundTime = Math.max(MIN_ROUND_TIME, BASE_ROUND_TIME - game.successCount*TIME_STEP);
+
+    updateHud();
+    if(leveledUp){
+      window.setTimeout(function(){ levelSound(); showLevelBanner(); }, 200);
+    }
+    window.setTimeout(function(){ nextRound(); }, GAP_MS);
+  }
+
+  function onFail(){
+    if(!game.roundActive) return;
+    game.roundActive = false;
+    clearRoundTimers();
+    els.passBtn.disabled = true;
+
+    game.lives -= 1;
+    game.streak = 0;
+    crashWall();
+    failSound();
+    showToast(FAILS[Math.floor(Math.random()*FAILS.length)], "bad");
+    els.roundState.textContent = "ชนกำแพง!";
+    updateHud();
+
+    if(game.lives <= 0){
+      window.setTimeout(function(){ gameOver(); }, 700);
+    } else {
+      window.setTimeout(function(){ nextRound(); }, GAP_MS + 300);
+    }
+  }
+
+  // ---------- SCREEN MANAGEMENT ----------
+  function startGame(cameraMode){
+    game.cameraMode = !!cameraMode;
+    game.score=0; game.lives=3; game.streak=0; game.successCount=0; game.level=1;
+    game.roundTime = BASE_ROUND_TIME; game.lastPoseIdx=-1; game.holdStart=null;
+    clearRoundTimers();
+    updateHud();
+    els.startScreen.classList.add("hidden");
+    els.overScreen.classList.add("hidden");
+    els.gameScreen.classList.remove("hidden");
+    els.gameScreen.classList.toggle("camera-mode", game.cameraMode);
+    els.matchRow.classList.toggle("hidden", !game.cameraMode);
+    els.cam.classList.toggle("hidden", !game.cameraMode);
+    els.flipBtn.classList.toggle("hidden", !game.cameraMode);
+    nextRound();
+  }
+  function gameOver(){
+    clearRoundTimers();
+    els.gameScreen.classList.add("hidden");
+    els.overScreen.classList.remove("hidden");
+    els.finalScore.textContent = game.score;
+    els.finalRounds.textContent = game.successCount;
+    if(game.score > game.bestScore){
+      game.bestScore = game.score;
+      saveBest();
+    }
+    els.finalBest.textContent = game.bestScore;
+  }
+
+  // ---------- INIT ----------
+  els.startBtn.addEventListener("click", initCameraFlow);
+  els.startManualBtn.addEventListener("click", function(){ startGame(false); });
+  els.restartBtn.addEventListener("click", function(){ startGame(game.cameraMode); });
+  els.passBtn.addEventListener("click", onPass);
+  els.flipBtn.addEventListener("click", flipCamera);
+
+  applyPoseToFigure(POSES[0], "g");
+  loadBest();
+})();
+</script>
+</body>
+</html>
